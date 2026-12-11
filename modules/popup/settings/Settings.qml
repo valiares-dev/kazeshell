@@ -35,7 +35,8 @@ Scope {
 
         anchors.fill: parent
         radius: 8
-        color: Colors.md3.surface_container_high
+        color: "#181818"
+        opacity: 0.7
         border.color: Colors.md3.outline
 
         // extract from the sidebar so that main page can sync up which page are in 
@@ -51,7 +52,7 @@ Scope {
           Rectangle {
             Layout.preferredWidth: 300
             Layout.fillHeight: true // use only when fill the height 
-            color: Colors.md3.surface_container_highest
+            color: "#181818"
 
             ColumnLayout {
               anchors.fill: parent
@@ -61,7 +62,7 @@ Scope {
               Repeater {
                 // selection tabs or entries for the sidebar 
                 model: PageIndex.item 
-
+                // UI of the button
                 Rectangle {
                   id: entry
 
@@ -70,7 +71,7 @@ Scope {
                   Layout.fillWidth: true 
                   implicitHeight: 45
                   // changes the color of the entry
-                  color: container.page === index ? Colors.md3.primary_container : mouse.containsMouse ? Colors.md3.surface_container_high : "transparent"
+                  color: container.page === index ? "#6a6a6a" : mouse.containsMouse ? "#303030" : "transparent"
                   radius: 3
 
                   RowLayout {
@@ -86,18 +87,20 @@ Scope {
                       font.family: "Material Symbols Rounded"
                       text: entry.modelData.icon 
                       font.pixelSize: 15
+                      font.bold: true
                       // colors will automatically changes the text based
                       // on active entry 
-                      color: container.page === entry.index ? Colors.md3.on_primary_container : Colors.md3.on_surface_variant
+                      color: container.page === entry.index ? "#dcdcdc" : Colors.md3.on_surface_variant
                     }
 
                     Text {
                       anchors.verticalCenter: parent.verticalCenter
-                      font.family: "Iosevka Mono Nerd Font"
+                      font.family: "ZedMono Nerd Font"
+                      font.bold: true
                       text: entry.modelData.name // prints the index name 
                       // colors will automatically changes the text based
                       // on active entry 
-                      color: container.page === entry.index ? Colors.md3.on_primary_container : Colors.md3.on_surface_variant
+                      color: container.page === entry.index ? "#dcdcdc" : Colors.md3.on_surface_variant
                     }
                   }
                   
@@ -123,26 +126,36 @@ Scope {
           Rectangle {
             Layout.fillWidth: true 
             Layout.fillHeight: true
-            color: Colors.md3.surface_container_high
+            color: "#181818"
 
             StackLayout {
               anchors.fill: parent
               anchors.margins: 12
               currentIndex: container.page
+              
+             Repeater {
+              model: PageIndex.item
 
-              Repeater {
-                model: PageIndex.item
+              Item {
+                id: pageentry
+                required property var modelData
 
-                Item {
-                  id: pageentry
-                  required property var modelData
+                PanelSettings {
+                  anchors.fill: parent              // fixes problem 2
 
-                  Text { 
-                    text: pageentry.modelData.name
-                    color: Colors.md3.on_surface 
-                  } 
+                  Panel {                           // fixes problem 1
+                    Text {
+                      text: pageentry.modelData.name
+                      color: "green"
+                    }
+                  }
+
+                  Panel {
+                    Text { text: "Second panel"; color: Colors.md3.on_surface_variant }
+                  }
                 }
               }
+            } // 
             }
           }
         }

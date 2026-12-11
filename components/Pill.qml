@@ -12,11 +12,11 @@ Rectangle {
     property string textLabel
     property int pillHeight: 0
 
-    color: Colors.md3.background
-    radius: 5
+    color: "#1c1c1c"
+    radius: 0
     implicitWidth: row.implicitWidth + 28
     implicitHeight: root.pillHeight
-    border.color: Colors.md3.outline
+    border.color: "#b6b6b8"
     border.width: 1
 
     RowLayout {
@@ -34,9 +34,10 @@ Rectangle {
 
         Text {
           visible: root.textVisible
-            font.family: "Iosevka Mono Nerd Font"
+            font.family: "ZedMono Nerd Font"
             color: root.textColor
             text: root.textLabel
+            font.pixelSize: 13
         }
     }
 }
