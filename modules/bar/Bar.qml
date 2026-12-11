@@ -1,9 +1,12 @@
 import Quickshell
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls.Basic
+import QtQuick.Controls
 import qs.modules.bar.components
 import qs.components
 import Quickshell.Hyprland
+import Quickshell.Services.Pipewire
 
 Scope {
   // no more time object
@@ -14,11 +17,12 @@ Scope {
     PanelWindow {
       id: bar
 
+      readonly property PwNode sink: Pipewire.defaultAudioSink
       required property var modelData
       property int pillHeight: 40
       property var monitor: Hyprland.monitorFor(modelData)
       property bool iconPopup: false
-      screen: modelData // carry the current model of the monitor 
+      screen: modelData // carry the current model of the monitor
 
       color: 'transparent'
       
@@ -37,6 +41,10 @@ Scope {
       }
 
       implicitHeight: bar.pillHeight
+
+      PwObjectTracker {
+        objects: [ sink ]
+      }
         
       RowLayout {
         anchors.left: parent.left
@@ -241,6 +249,102 @@ Scope {
                 value: cpu.value
                 titleLabel: "CPU Temps"
               }
+            }
+
+            // Divider
+            Rectangle {
+              Layout.fillWidth: true
+              implicitHeight: 1
+              color: "#3a3a3a"
+              anchors.topMargin: 10
+              anchors.bottomMargin: 10
+            }
+
+            Slider {
+              id: volcontrol 
+              Layout.fillWidth: true
+              from: 0
+              to: 1
+
+              // slider movement
+              onMoved: {
+                  if (sink?.ready && sink?.audio) {
+                    sink.audio.muted = false
+                    sink.audio.volume = value
+                  }
+              }
+
+              // changes the value of the volume and value property from slider
+              Binding {
+                target: volcontrol
+                property: "value"
+                value: sink?.audio?.volume ?? 0
+                when: !volcontrol.pressed
+              }
+              // the colors behind and front of the siders 
+              background: Rectangle {
+                  x: volcontrol.leftPadding
+                  y: volcontrol.topPadding + volcontrol.availableHeight / 2 - height / 2
+                  implicitWidth: 200
+                  implicitHeight: 35 // Track height
+                  width: volcontrol.availableWidth
+                  height: implicitHeight
+                  color: "#4f6b7a"
+                  radius: 10
+
+                  Rectangle {
+                      width: volcontrol.visualPosition * parent.width
+                      height: parent.height
+                      color: "#8fafbe"
+                      radius: 10
+                  }
+              }
+              
+              // the handle that lets you slide 
+              handle: Rectangle {
+                  x: volcontrol.leftPadding + volcontrol.visualPosition * (volcontrol.availableWidth - width)
+                  y: volcontrol.topPadding + volcontrol.availableHeight / 2 - height / 2
+                  implicitWidth: 6
+                  implicitHeight: 45
+                  radius: 2
+                  
+                  color: "#a9c6d3"
+              }
+            }
+            Slider {
+              id: brghtcontrol 
+              Layout.fillWidth: true
+                value: 0.5
+                
+                // the colors behind and front of the siders 
+                background: Rectangle {
+                    x: brghtcontrol.leftPadding
+                    y: brghtcontrol.topPadding + brghtcontrol.availableHeight / 2 - height / 2
+                    implicitWidth: 200
+                    implicitHeight: 35 // Track height
+                    width: brghtcontrol.availableWidth
+                    height: implicitHeight
+                    color: "#4f6b7a"
+                    radius: 10
+
+                    Rectangle {
+                        width: brghtcontrol.visualPosition * parent.width
+                        height: parent.height
+                        color: "#8fafbe"
+                        radius: 10
+                    }
+                }
+                
+                // the handle that lets you slide
+                handle: Rectangle {
+                    x: brghtcontrol.leftPadding + brghtcontrol.visualPosition * (brghtcontrol.availableWidth - width)
+                    y: brghtcontrol.topPadding + brghtcontrol.availableHeight / 2 - height / 2
+                    implicitWidth: 6
+                    implicitHeight: 45
+                    radius: 2
+                    
+                    color: "#a9c6d3"
+                }
             }
           }
         }
