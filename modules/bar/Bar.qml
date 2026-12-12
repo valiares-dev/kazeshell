@@ -16,8 +16,9 @@ Scope {
 
     PanelWindow {
       id: bar
-
-      readonly property PwNode sink: Pipewire.defaultAudioSink
+      
+      readonly property PwNode sink: Pipewire.defaultAudioSink // this is the audio = sink 
+      readonly property PwNode source: Pipewire.defaultAudioSource // this is the mic = source 
       required property var modelData
       property int pillHeight: 40
       property var monitor: Hyprland.monitorFor(modelData)
@@ -43,7 +44,7 @@ Scope {
       implicitHeight: bar.pillHeight
 
       PwObjectTracker {
-        objects: [ sink ]
+        objects: [ sink, source ]
       }
         
       RowLayout {
@@ -159,196 +160,14 @@ Scope {
       }
 
       // ControlPopup Stats Popup 
-      PopupWindow {
+      ControlPopup {
         id: controlpopup
         anchor.window: bar
         anchor.rect.y: bar.height + 5
-        implicitWidth: content.implicitWidth + 30 // Will based the width on components 
-        implicitHeight: content.implicitHeight + 30 // will based on height on components inside 
-        visible: false
-        color: "transparent"
-        grabFocus: true
-
-        Rectangle {
-          id: syspopupcontrol
-          anchors.fill: parent
-          color: "#181818"
-          border.width: 1
-          border.color: "#b6b6b8"
-
-          ColumnLayout {
-            id: content
-            anchors.centerIn: parent
-            spacing: 20
-
-            // Header area (above the line)
-            RowLayout {
-              Layout.fillWidth: true // Fill up the empty space on width
-
-              Text {
-                Layout.alignment: Qt.AlignVCenter
-                font.family: "DepartureMono Nerd Font"
-                font.bold: true
-                text:  `ボ Kaze`
-                color: "#8fafbe"
-                font.pixelSize: 15
-              }
-
-              Item { Layout.fillWidth: true } // Fill up the space with empty item
-
-              Text {
-                Layout.alignment: Qt.AlignVCenter
-                font.family: "ZedMono Nerd Font"
-                font.bold: true
-                text:  Time.time
-                color: "#dcdcdc"
-                font.pixelSize: 15
-              }
-            }
-
-            // Divider
-            Rectangle {
-              Layout.fillWidth: true
-              implicitHeight: 1
-              color: "#3a3a3a"
-              anchors.topMargin: 10
-              anchors.bottomMargin: 10
-            }
-
-            // Grid below the line
-            GridLayout {
-              id: layout
-              columns: 2
-              rows: 2
-              columnSpacing: 10
-              rowSpacing: 10
-
-              // Memory Usage
-              Stats {
-                iconLabel: "memory"
-                value: mem.value
-                titleLabel: "Memory Usage"
-              }
-              // GPU Temps
-              Stats {
-                iconLabel: "thermometer"
-                value: `${gpumem.value}`
-                titleLabel: "GPU Temps"
-              }
-
-              // Uptime Stat
-              Stats {
-                iconLabel: "hourglass"
-                value: uptime.value
-                titleLabel: "Uptime"
-              }
-
-              // CPU Usage
-              Stats {
-                iconLabel: "developer_board"
-                value: cpu.value
-                titleLabel: "CPU Temps"
-              }
-            }
-
-            // Divider
-            Rectangle {
-              Layout.fillWidth: true
-              implicitHeight: 1
-              color: "#3a3a3a"
-              anchors.topMargin: 10
-              anchors.bottomMargin: 10
-            }
-
-            Slider {
-              id: volcontrol 
-              Layout.fillWidth: true
-              from: 0
-              to: 1
-
-              // slider movement
-              onMoved: {
-                  if (sink?.ready && sink?.audio) {
-                    sink.audio.muted = false
-                    sink.audio.volume = value
-                  }
-              }
-
-              // changes the value of the volume and value property from slider
-              Binding {
-                target: volcontrol
-                property: "value"
-                value: sink?.audio?.volume ?? 0
-                when: !volcontrol.pressed
-              }
-              // the colors behind and front of the siders 
-              background: Rectangle {
-                  x: volcontrol.leftPadding
-                  y: volcontrol.topPadding + volcontrol.availableHeight / 2 - height / 2
-                  implicitWidth: 200
-                  implicitHeight: 35 // Track height
-                  width: volcontrol.availableWidth
-                  height: implicitHeight
-                  color: "#4f6b7a"
-                  radius: 10
-
-                  Rectangle {
-                      width: volcontrol.visualPosition * parent.width
-                      height: parent.height
-                      color: "#8fafbe"
-                      radius: 10
-                  }
-              }
-              
-              // the handle that lets you slide 
-              handle: Rectangle {
-                  x: volcontrol.leftPadding + volcontrol.visualPosition * (volcontrol.availableWidth - width)
-                  y: volcontrol.topPadding + volcontrol.availableHeight / 2 - height / 2
-                  implicitWidth: 6
-                  implicitHeight: 45
-                  radius: 2
-                  
-                  color: "#a9c6d3"
-              }
-            }
-            Slider {
-              id: brghtcontrol 
-              Layout.fillWidth: true
-                value: 0.5
-                
-                // the colors behind and front of the siders 
-                background: Rectangle {
-                    x: brghtcontrol.leftPadding
-                    y: brghtcontrol.topPadding + brghtcontrol.availableHeight / 2 - height / 2
-                    implicitWidth: 200
-                    implicitHeight: 35 // Track height
-                    width: brghtcontrol.availableWidth
-                    height: implicitHeight
-                    color: "#4f6b7a"
-                    radius: 10
-
-                    Rectangle {
-                        width: brghtcontrol.visualPosition * parent.width
-                        height: parent.height
-                        color: "#8fafbe"
-                        radius: 10
-                    }
-                }
-                
-                // the handle that lets you slide
-                handle: Rectangle {
-                    x: brghtcontrol.leftPadding + brghtcontrol.visualPosition * (brghtcontrol.availableWidth - width)
-                    y: brghtcontrol.topPadding + brghtcontrol.availableHeight / 2 - height / 2
-                    implicitWidth: 6
-                    implicitHeight: 45
-                    radius: 2
-                    
-                    color: "#a9c6d3"
-                }
-            }
-          }
-        }
+        sink: bar.sink
+        source: bar.source
       }
+      // end popup window 
     }
   }
   // Poller runs the command per interval and prints the value

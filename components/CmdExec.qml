@@ -1,15 +1,23 @@
-import Quickshell.Io 
-import Quickshell 
-import QtQuick 
+// components/CmdExec.qml
+import Quickshell.Io
+import QtQuick
 
-Scope {
-  id: root 
+QtObject {
+  id: root
 
   property string command: ""
+  readonly property bool running: proc.running
 
-  Process {
+  signal finished(int exitCode)
+
+  function run() {
+    if (root.command === "" || proc.running) return
+    proc.running = true
+  }
+
+  property Process _proc: Process {
     id: proc
-    command: ["sh","-c", root.command]
-    running: true
+    command: ["sh", "-c", root.command]
+    onExited: (exitCode, exitStatus) => root.finished(exitCode)
   }
 }

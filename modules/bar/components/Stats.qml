@@ -10,12 +10,6 @@ Rectangle {
   implicitWidth: 200
   implicitHeight: 75
   color: "#242524"
-  // TODO: Experiment with gradient later 
-  // gradient: Gradient {
-  //   orientation: Gradient.Horizontal
-  //   GradientStop { position: 0.5; color: "#242524" }
-  //   GradientStop { position: 1.0; color: "#40ffffff" }
-  // }
 
   property string value: "Unknown"
   property string iconLabel: "question_mark"
@@ -34,7 +28,7 @@ Rectangle {
     anchors.verticalCenter: parent.verticalCenter
     anchors.left: parent.left 
     anchors.leftMargin: 20
-    spacing: 50
+    spacing: 15
 
     Rectangle {
       Layout.rightMargin: 10 
@@ -56,7 +50,7 @@ Rectangle {
     ColumnLayout {
       id: memvaluedesc
       Layout.alignment: Qt.AlignVCenter
-      anchors.centerIn: parent
+      spacing: 2
 
       Text {
         font.family: "ZedMono Nerd Font"
