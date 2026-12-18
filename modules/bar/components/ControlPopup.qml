@@ -99,4 +99,41 @@ PopupPanel {
 
   SectionHeader { icon: "power"; label: "Power" }
   Power {}
+  // Poller runs the command per interval and prints the value
+  // This is useful when there monitoring, run certain commands that quickshell don't have.
+  // Located at components/Poller.qml.
+  Poller {
+    id: mem
+    command: "free -h | awk '/^Mem:/ {print $3 \"/\" $2}'"
+    run: root.visible
+    interval: 1000
+  }
+
+  Poller {
+    id: whoami
+    command: "whoami"
+    run: root.visible 
+    interval: 1000
+  }
+
+  Poller {
+    id: gpumem
+    command: "nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader | awk -F',' '{print $1}'"
+    run: root.visible 
+    interval: 1000
+  }
+
+  Poller {
+    id: cpu 
+    command: "sensors | grep \"k10temp\" -A 3 | awk 'FNR == 3 {print $2}'"
+    run: root.visible
+    interval: 1000
+  }
+
+  Poller {
+    id: uptime
+    command: "awk '{d=int($1/86400); h=int($1%86400/3600); m=int($1%3600/60); if (d>0) printf \"%dd %dh %dm\\n\", d, h, m; else printf \"%dh %dm\\n\", h, m}' /proc/uptime"
+    run: root.visible
+    interval: 1000
+  }
 }

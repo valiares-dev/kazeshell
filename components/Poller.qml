@@ -9,11 +9,12 @@ Scope {
     property string command: ""
     property int interval: 3000
     property string value: ""
+    property bool run: false
 
     Process {
         id: proc
         command: ["sh","-c", root.command]
-        running: true
+        running: run
         stdout: StdioCollector {
             onStreamFinished: root.value = this.text.trim()
         }

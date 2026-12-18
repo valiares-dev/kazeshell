@@ -7,6 +7,8 @@ import qs.modules.bar.components
 import qs.components
 import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
+import Quickshell.Networking
+import Quickshell.Bluetooth
 
 Scope {
   // no more time object
@@ -124,10 +126,17 @@ Scope {
           iconLabel: "calendar_today"
           textLabel: Time.time
           pillHeight: bar.implicitHeight
+
+
+          MouseArea {
+            anchors.fill: parent
+            onClicked: datetimepopup.visible = !datetimepopup.visible
+          }
         }  
       } 
 
       RowLayout {
+        id: rightRow
         anchors.right: parent.right // get the value of the parent
         anchors.verticalCenter: parent.verticalCenter // get the value of the parent
         spacing:5
@@ -139,6 +148,11 @@ Scope {
           iconLabel: Wifi?.wifiIcon ? "wifi" : "wifi_off"
           textLabel: Wifi.network?.name
           pillHeight: bar.implicitHeight
+
+          MouseArea {
+            anchors.fill: parent 
+            onClicked: wifipopup.visible = !wifipopup.visible
+          }
         }
 
         Pill {
@@ -147,6 +161,11 @@ Scope {
           textVisible: false
           iconLabel: Bt.btIcon
           pillHeight: bar.implicitHeight
+          
+          MouseArea {
+            anchors.fill: parent
+            onClicked: btpopup.visible = !btpopup.visible 
+          }
         }
         // Bluetooth Module 
         // Battery Module
@@ -159,43 +178,31 @@ Scope {
         }
       }
 
-      // ControlPopup Stats Popup 
       ControlPopup {
         id: controlpopup
         anchor.window: bar
         anchor.rect.y: bar.height + 5
         sink: bar.sink
         source: bar.source
+      }     // ControlPopup Stats Popup 
+
+      // TODO: Create an Date Time UI inside of DateTimePopup
+      DateTimePopup {
+        id: datetimepopup 
+        anchor.window: bar
+        anchor.rect.y: bar.height + 5 
+        anchor.rect.x: (bar.width - datetimepopup.implicitWidth) / 2
+      }
+
+      // TODO: Create an Wi-Fi & Bluetooth popupwindow
+      WifiPopup {
+        id: wifipopup 
+        anchor.window: bar
+        anchor.rect.x: bar.width - wifipopup.implicitWidth
+        anchor.rect.y: bar.height + 5
       }
       // end popup window 
     }
-  }
-  // Poller runs the command per interval and prints the value
-  // This is useful when there monitoring, run certain commands that quickshell don't have.
-  // Located at components/Poller.qml.
-  Poller {
-    id: mem
-    command: "free -h | awk '/^Mem:/ {print $3 \"/\" $2}'"
-  }
-
-  Poller {
-    id: whoami
-    command: "whoami"
-  }
-
-  Poller {
-    id: gpumem
-    command: "nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader | awk -F',' '{print $1}'"
-  }
-
-  Poller {
-    id: cpu 
-    command: "sensors | grep \"k10temp\" -A 3 | awk 'FNR == 3 {print $2}'"
-  }
-
-  Poller {
-    id: uptime
-    command: "awk '{d=int($1/86400); h=int($1%86400/3600); m=int($1%3600/60); if (d>0) printf \"%dd %dh %dm\\n\", d, h, m; else printf \"%dh %dm\\n\", h, m}' /proc/uptime"
   }
 }
 

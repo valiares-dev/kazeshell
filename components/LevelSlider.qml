@@ -40,23 +40,22 @@ ColumnLayout {
       background: Rectangle {
         y: (slider.height - height) / 2
         implicitWidth: 200
+        height: implicitHeight
         implicitHeight: 10
         width: slider.availableWidth
         color: "#4f6b7a"
-        radius: 10
         Rectangle {
           width: slider.visualPosition * parent.width
           height: parent.height
           color: "#8fafbe"
-          radius: 10
         }
       }
 
       handle: Rectangle {
         x: slider.leftPadding + slider.visualPosition * (slider.availableWidth - width)
         y: slider.topPadding + slider.availableHeight / 2 - height / 2
-        implicitWidth: 20
-        implicitHeight: 20
+        implicitWidth: 5
+        implicitHeight: 30
         radius: 2
         color: "#dcdcdc"
       }

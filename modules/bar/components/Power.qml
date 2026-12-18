@@ -32,7 +32,6 @@ GridLayout {
       implicitHeight: 40
       opacity: enabled ? 1 : 0.3
       color: "#8fafbe"
-      radius: 2
     }
 
     CmdExec {
@@ -63,7 +62,6 @@ GridLayout {
       implicitHeight: 40
       opacity: enabled ? 1 : 0.3
       color: "#8fafbe"
-      radius: 2
     }
 
     CmdExec {
@@ -94,7 +92,6 @@ GridLayout {
       implicitHeight: 40
       opacity: enabled ? 1 : 0.3
       color: "#8fafbe"
-      radius: 2
     }
 
     CmdExec { 
@@ -126,7 +123,6 @@ GridLayout {
       opacity: enabled ? 1 : 0.3
       color: "#3c3c3b"
       border.color: "#8fafbe"
-      radius: 2
     }
 
     CmdExec {
@@ -158,7 +154,6 @@ GridLayout {
       opacity: enabled ? 1 : 0.3
       color: "#3c3c3b"
       border.color: "#8fafbe"
-      radius: 2
     }
 
     CmdExec {
@@ -191,7 +186,6 @@ GridLayout {
       color: "#3c3c3b"
       border.color: "#8fafbe"
       border.width: 1 
-      radius: 2
     }
 
     CmdExec {
