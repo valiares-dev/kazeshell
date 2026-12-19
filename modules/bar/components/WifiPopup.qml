@@ -13,16 +13,108 @@ PopupPanel {
       Wifi.wifiAccessPoint.scannerEnabled = visible
     }
 
+  SectionHeader { icon: "speed"; label: "Network Speed"; }
 
-  SectionHeader { icon: "build"; label: "DNS Server" }
+  // The values spits out for the 
+  property real downMbps: NaN
+  property real upMbps: NaN
 
+  // Statistics for the Internet speed 
+  GridLayout {
+    id: layout
+    columns: 2
+    rows: 1
+    columnSpacing: 10
+    rowSpacing: 10
+
+    // Memory Usage
+    Stats {
+      iconLabel: "download"
+      value: isNaN(root.downMbps) ? "-" : root.downMbps.toFixed(1) + " Mbps"
+      titleLabel: "Download Speed "
+    }
+    // GPU Temps
+    Stats {
+      iconLabel: "upload"
+      value: isNaN(root.upMbps) ? "-" : root.upMbps.toFixed(1) + " Mbps"
+      titleLabel: "Upload Speed "
+    }
+  }
+
+  // This is connected at the bottom CmdExec Command name netspeed
+  Button {
+    id: netspeedbtn
+    Layout.fillWidth: true
+    onClicked: netspeed.run()
+
+    contentItem: Text {
+      id: netspeedicon 
+      text: netspeed.running ? "Testing...." : "Test Network Speed"
+      font.family: "ZedMono Nerd Font"
+      color: "#8fafbe"
+      horizontalAlignment: Text.AlignHCenter
+      verticalAlignment: Text.AlignVCenter
+      elide: Text.ElideRight
+      font.pixelSize: 15
+    }
+
+    background: Rectangle {
+      id: netspeedcon  
+      implicitWidth: netspeedicon.font.pixelSize + 15
+      implicitHeight: 40
+      opacity: enabled ? 1 : 0.3
+      border.color: "#8fafbe"
+      border.width: 1
+      color: root.panelColor 
+    }
+  }
+
+  SectionHeader { icon: "build"; label: "DNS Server";  }
+  
+  ColumnLayout {
+    RowLayout {
+      Text {
+        text: "Primary DNS Server"
+        color: "#dcdcdc"
+        font.family: "ZedMono Nerd Font"
+      }
+
+      Item {
+        Layout.fillWidth: true
+      }
+
+      Text {
+        text: showprimarydns.value || "NONE"
+        color: "#dcdcdc"
+        font.family: "ZedMono Nerd Font"
+      }
+    }
+
+    RowLayout {
+      Text {
+        text: "Secondary DNS Server"
+        color: "#dcdcdc"
+        font.family: "ZedMono Nerd Font"
+      }
+      Item {
+        Layout.fillWidth: true
+      }
+
+      Text {
+        text: showsecdns.value || "NONE"
+        color: "#dcdcdc"
+        font.family: "ZedMono Nerd Font"
+      }
+    }
+  }
+
+  // TODO: Add an state when selected on 
   RowLayout {
     spacing: 10
-
     Button {
       id: nodnsbtn
       Layout.fillWidth: true
-      // onClicked: shutdownfun.run()
+      onClicked: root.setDNS("")
 
       contentItem: Text {
         id: nodnsicon 
@@ -43,14 +135,12 @@ PopupPanel {
         border.color: "#8fafbe"
         border.width: 1
         color: root.panelColor 
-        radius: 2
-    
       }
     }
     Button {
       id: googlecon
       Layout.fillWidth: true
-      // onClicked: shutdownfun.run()
+      onClicked: root.setDNS("8.8.8.8 8.8.4.4")
 
       contentItem: Text {
         id: googleconicon 
@@ -71,14 +161,13 @@ PopupPanel {
         border.color: "#8fafbe"
         border.width: 1
         color: root.panelColor 
-        radius: 2
-    
       }
     }
+
     Button {
       id: cloudflarecon
       Layout.fillWidth: true
-      // onClicked: shutdownfun.run()
+      onClicked: root.setDNS("1.1.1.1 1.0.0.1")
 
       contentItem: Text {
         id: clfconicon 
@@ -98,18 +187,17 @@ PopupPanel {
         border.color: "#8fafbe"
         border.width: 1
         color: root.panelColor 
-        radius: 2 
       }
     }
   }
 
-  SectionHeader { icon: "router"; label: "Wi-Fi Connection" }
+  SectionHeader { icon: "router"; label: "Wi-Fi Connection"; }
 
   ListView {
     id: list
 
     property int maxRows: 7         
-    property int rowHeight: 20       
+    property int rowHeight: 40       
     property int rowSpacing: 15
 
     Layout.preferredWidth: 400
@@ -139,7 +227,7 @@ PopupPanel {
             font.family: "Material Symbols Rounded"
             font.pixelSize: 13
             text: "wifi"
-            color: "#dcdcdc"
+            color: "#8fafbe"
           }
 
           Text {
@@ -150,11 +238,19 @@ PopupPanel {
             color: "#dcdcdc"
             elide: Text.ElideRight
           }
-          // TODO: Add State Badge for the connection whether it was saved, secured, connected
+          // TODO: Give it styling for the states
           Text {
             anchors.right: parent.right 
-            text: "Hotdog"
-            color: "#dcdcdc"
+            text: { 
+              if (modelData.connected === true ) { 
+                "Connected"
+              } else if (modelData.known === true ) {
+                "Saved"
+              } else { 
+                "Secured" 
+              }
+            }
+            color: "#8fafbe"
             font.family: "ZedMono Nerd Font"
           }
            
@@ -178,30 +274,81 @@ PopupPanel {
           }
         }
         
-        // password input 
+        // password input
+        // TODO: Add button to connect to the wifi with a password
         Rectangle {
           id: askpsk
-          Layout.fillWidth: true 
+          Layout.fillWidth: true
           implicitHeight: askPskInput.implicitHeight + 20
           color: root.panelColor
           border.color: root.borderColor
           visible: false
 
-          TextInput {
-            id: askPskInput
+          RowLayout {
             anchors.fill: parent
             anchors.leftMargin: 5
             anchors.rightMargin: 5
-            passwordMaskDelay: 1000
-            maximumLength: 244
-            visible: true
-            verticalAlignment: TextInput.AlignVCenter
-            echoMode: TextInput.Password
-            color: "#dcdcdc"
-            focus: false
+            spacing: 10
+
+            TextInput {
+              id: askPskInput
+              Layout.fillWidth: true
+              passwordMaskDelay: 1000
+              maximumLength: 244
+              verticalAlignment: TextInput.AlignVCenter
+              echoMode: TextInput.Password
+              color: "#dcdcdc"
+            }
+
+            Text {
+              text: "Connect"
+              font.family: "ZedMono Nerd Font"
+              color: "#8fafbe"
+
+              MouseArea {
+                anchors.fill: parent
+                onClicked: {
+                  accessPoint.modelData.connectWithPsk(askPskInput.text)
+                  askPskInput.text = ""
+                  askpsk.visible = false
+                }
+              }
+            }
           }
         }
       }
     }
+  }
+
+  Poller {
+    id: showprimarydns
+    command: "grep nameserver /etc/resolv.conf | awk 'NR%3==1 {print$2}'"
+    run: root.visible
+  }
+
+  Poller {
+    id: showsecdns
+    command: "grep nameserver /etc/resolv.conf | awk 'NR%3==2 {print$2}'"
+    run: root.visible
+  }
+
+  CmdExec {
+    id: netspeed 
+    command: "speedtest-cli --json"
+    onResult: text => {
+      try { const r = JSON.parse(text); root.downMbps = r.download / 1e6; root.upMbps = r.upload / 1e6  }
+      catch (e) { root.downMbps = NaN; root.upMbps = NaN }
+    }
+  }
+
+  CmdExec {
+    id: dnschange
+  }
+
+  function setDNS(dns) {
+    const c = Wifi.network?.name
+    if (!c) return
+    dnschange.command = `nmcli connection mod "${c}" ipv4.dns "${dns}" ipv4.ignore-auto-dns ${dns ? "yes" : "no"} && nmcli connection up "${c}"`
+    dnschange.run()
   }
 }

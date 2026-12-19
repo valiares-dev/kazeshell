@@ -6,19 +6,20 @@ import QtQuick.Layouts
 RowLayout {
   property string icon: "question"
   property string label: "NaN"
+  property string titleColor: "#dcdcdc"
   Layout.fillWidth: true 
   spacing: 10
 
   Text {
     font.family: "Material Symbols Rounded"
-    color: "#dcdcdc"
+    color: titleColor
     text: icon 
     font.pixelSize: 23
   }
 
   Text {
     font.family: "ZedMono Nerd Font"
-    color: "#dcdcdc"
+    color: titleColor
     text: label 
     font.pixelSize: 18
   }
