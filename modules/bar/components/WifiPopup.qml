@@ -276,6 +276,7 @@ PopupPanel {
         
         // password input
         // TODO: Add button to connect to the wifi with a password
+        // TODO: Add UI for settings when disconnecting and showing password 
         Rectangle {
           id: askpsk
           Layout.fillWidth: true

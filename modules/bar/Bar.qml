@@ -76,7 +76,7 @@ Scope {
 
           MouseArea {
             anchors.fill: parent
-            onClicked: controlpopup.visible = !controlpopup.visible
+            onClicked: controlLoader.active = !controlLoader.active
           }
         }
 
@@ -102,14 +102,14 @@ Scope {
             spacing: 5
 
             Repeater {
-              model: Hyprland.workspaces
+              model: Math.max(4, ...Hyprland.workspaces.values.map(w => w.id))
 
               Rectangle {
-                visible: modelData.id > 0
+                required property int index
                 implicitHeight: wsContainer.implicitHeight / 4
                 implicitWidth: 30
                 radius: 3
-                color: modelData.focused ? '#e4e5f0' : '#73757f'
+                color: Hyprland.focusedWorkspace?.id === index + 1 ? '#e4e5f0' : '#73757f'
               }
             }
           }
@@ -130,7 +130,7 @@ Scope {
 
           MouseArea {
             anchors.fill: parent
-            onClicked: datetimepopup.visible = !datetimepopup.visible
+            onClicked: datetimeLoader.active = !datetimeLoader.active 
           }
         }  
       } 
@@ -151,7 +151,7 @@ Scope {
 
           MouseArea {
             anchors.fill: parent 
-            onClicked: wifipopup.visible = !wifipopup.visible
+            onClicked: wifiLoader.active = !wifiLoader.active 
           }
         }
 
@@ -164,7 +164,7 @@ Scope {
           
           MouseArea {
             anchors.fill: parent
-            onClicked: btpopup.visible = !btpopup.visible 
+            onClicked: btLoader.active = !btLoader.active  
           }
         }
         // Bluetooth Module 
@@ -177,29 +177,60 @@ Scope {
           pillHeight: bar.implicitHeight
         }
       }
+      
+      LazyLoader {
+        id: controlLoader
 
-      ControlPopup {
-        id: controlpopup
-        anchor.window: bar
-        anchor.rect.y: bar.height + 5
-        sink: bar.sink
-        source: bar.source
-      }     // ControlPopup Stats Popup 
-
-      // TODO: Create an Date Time UI inside of DateTimePopup
-      DateTimePopup {
-        id: datetimepopup 
-        anchor.window: bar
-        anchor.rect.y: bar.height + 5 
-        anchor.rect.x: (bar.width - datetimepopup.implicitWidth) / 2
+        ControlPopup {
+          visible: true
+          onVisibleChanged: if (!visible) controlLoader.active = false        
+          anchor.window: bar
+          anchor.rect.y: bar.height + 5
+          sink: bar.sink
+          source: bar.source
+        }     
       }
 
-      // TODO: Create an Wi-Fi & Bluetooth popupwindow
-      WifiPopup {
-        id: wifipopup 
-        anchor.window: bar
-        anchor.rect.x: bar.width - wifipopup.implicitWidth
-        anchor.rect.y: bar.height + 5
+      // TODO: Create an Date Time UI inside of DateTimePopup
+      LazyLoader {
+        id: datetimeLoader
+
+        DateTimePopup {
+          id: datetimepopup 
+          visible: true 
+          onVisibleChanged: if (!visible) datetimeLoader.active = false
+          anchor.window: bar
+          anchor.rect.y: bar.height + 5 
+          anchor.rect.x: (bar.width - datetimepopup.implicitWidth) / 2
+        }
+      }
+
+      // TODO: Add Wifi Settings like disconnect, see password, and forget
+      LazyLoader {
+        id: wifiLoader
+
+        WifiPopup {
+          id: wifipopup
+          visible: true 
+          onVisibleChanged: if (!visible) wifiLoader.active = false 
+          anchor.window: bar
+          anchor.rect.x: bar.width - wifipopup.implicitWidth
+          anchor.rect.y: bar.height + 5
+        }
+      }
+
+      // TODO: Add Bluetooth Layouts
+      LazyLoader {
+        id: btLoader 
+
+        BluetoothPopup {
+          id: btpopup 
+          visible: true 
+          onVisibleChanged: if (!visible) btLoader.active = false
+          anchor.window: bar 
+          anchor.rect.x:  bar.width - btpopup.implicitWidth
+          anchor.rect.y: bar.height + 5 
+        }
       }
       // end popup window 
     }
