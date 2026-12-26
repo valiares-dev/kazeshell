@@ -175,6 +175,11 @@ Scope {
           iconLabel: Battery.battIcon
           textLabel: Battery.percent + "%"
           pillHeight: bar.implicitHeight
+
+          MouseArea {
+            anchors.fill: parent 
+            onClicked: batLoader.active = !batLoader.active 
+          }
         }
       }
       
@@ -229,6 +234,20 @@ Scope {
           onVisibleChanged: if (!visible) btLoader.active = false
           anchor.window: bar 
           anchor.rect.x:  bar.width - btpopup.implicitWidth
+          anchor.rect.y: bar.height + 5 
+        }
+      }
+
+      // TODO: Add Battery UI  
+      LazyLoader {
+        id: batLoader 
+
+        BatteryPopup {
+          id: batpopup 
+          visible: true 
+          onVisibleChanged: if (!visible) batLoader.active = false 
+          anchor.window: bar 
+          anchor.rect.x: bar.width - batpopup.implicitWidth
           anchor.rect.y: bar.height + 5 
         }
       }

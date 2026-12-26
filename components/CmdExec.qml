@@ -1,4 +1,3 @@
-// components/CmdExec.qml
 import Quickshell.Io
 import QtQuick
 
